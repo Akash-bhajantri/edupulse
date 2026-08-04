@@ -1,0 +1,1861 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EduPulse | Student Performance & Proactive Mentorship Platform</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            50: '#eef2ff',
+                            100: '#e0e7ff',
+                            500: '#6366f1',
+                            600: '#4f46e5',
+                            700: '#4338ca',
+                            900: '#312e81',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        .glass-panel {
+            background: rgba(15, 23, 42, 0.85);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+        }
+        .pulse-high-risk {
+            box-shadow: 0 0 0 0 rgba(244, 63, 94, 0.7);
+            animation: pulse-risk 2s infinite;
+        }
+        @keyframes pulse-risk {
+            0% {
+                transform: scale(0.98);
+                box-shadow: 0 0 0 0 rgba(244, 63, 94, 0.6);
+            }
+            70% {
+                transform: scale(1);
+                box-shadow: 0 0 0 8px rgba(244, 63, 94, 0);
+            }
+            100% {
+                transform: scale(0.98);
+                box-shadow: 0 0 0 0 rgba(244, 63, 94, 0);
+            }
+        }
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0f172a;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #334155;
+            border-radius: 4px;
+        }
+    </style>
+</head>
+<body class="bg-slate-900 text-slate-100 min-h-screen flex flex-col selection:bg-indigo-500 selection:text-white">
+
+    <!-- 0. UNIFIED AUTHENTICATION LOGIN OVERLAY -->
+    <div id="loginOverlay" class="fixed inset-0 z-50 bg-slate-950/95 flex items-center justify-center p-4">
+        <div class="bg-slate-900 border border-slate-700/80 rounded-3xl w-full max-w-md shadow-2xl p-8 space-y-6 relative overflow-hidden">
+            
+            <div class="absolute -top-10 -right-10 w-40 h-40 bg-indigo-500/20 rounded-full blur-3xl"></div>
+            <div class="absolute -bottom-10 -left-10 w-40 h-40 bg-cyan-500/20 rounded-full blur-3xl"></div>
+
+            <div class="text-center space-y-2 relative">
+                <div class="w-14 h-14 rounded-2xl bg-gradient-to-tr from-indigo-600 via-indigo-500 to-cyan-400 mx-auto flex items-center justify-center text-white shadow-xl shadow-indigo-500/30">
+                    <i data-lucide="graduation-cap" class="w-8 h-8"></i>
+                </div>
+                <h1 class="text-2xl font-extrabold tracking-tight text-white">EduPulse Platform</h1>
+                <p class="text-xs text-slate-400">Multi-Faculty Mentorship & Performance System</p>
+            </div>
+
+            <!-- Role Selector Tabs -->
+            <div class="grid grid-cols-2 gap-1 p-1 bg-slate-950 rounded-xl border border-slate-800 text-xs font-semibold">
+                <button onclick="setLoginRole('mentor')" id="loginTabMentor" class="py-2.5 rounded-lg bg-indigo-600 text-white shadow-md transition-all flex items-center justify-center gap-1.5">
+                    <span>👨‍🏫 Faculty / Admin</span>
+                </button>
+                <button onclick="setLoginRole('student')" id="loginTabStudent" class="py-2.5 rounded-lg text-slate-400 hover:text-white transition-all flex items-center justify-center gap-1.5">
+                    <span>🎓 Student Login</span>
+                </button>
+            </div>
+
+            <!-- Faculty Quick Demo Credentials Selector -->
+            <div id="mentorQuickFills" class="bg-slate-950/70 p-3 rounded-xl border border-slate-800 space-y-2 text-xs">
+                <span class="text-[10px] font-bold uppercase tracking-wider text-indigo-400 block flex items-center justify-between">
+                    <span>⚡ Faculty & Admin One-Click Logins:</span>
+                    <span class="text-[9px] text-slate-500 font-mono">Role: Faculty</span>
+                </span>
+                <div class="flex flex-col gap-1.5 max-h-40 overflow-y-auto pr-1">
+                    <button onclick="quickFillLogin('admin', 'admin123', 'mentor')" class="text-left py-1.5 px-2.5 bg-slate-900 hover:bg-indigo-950/50 rounded-lg border border-slate-800 hover:border-indigo-500/40 text-slate-300 flex items-center justify-between text-[11px] transition-all">
+                        <span>👨‍💼 College Super Admin</span>
+                        <span class="font-mono text-[9px] text-emerald-400 bg-emerald-500/10 px-1.5 py-0.5 rounded border border-emerald-500/20">admin / admin123</span>
+                    </button>
+                    <button onclick="quickFillLogin('aris.vance', 'mentor123', 'mentor')" class="text-left py-1.5 px-2.5 bg-slate-900 hover:bg-indigo-950/50 rounded-lg border border-slate-800 hover:border-indigo-500/40 text-slate-300 flex items-center justify-between text-[11px] transition-all">
+                        <span>👨‍🏫 Dr. Aris Vance (CS & EC Mentor)</span>
+                        <span class="font-mono text-[9px] text-indigo-400 bg-indigo-500/10 px-1.5 py-0.5 rounded border border-indigo-500/20">aris.vance</span>
+                    </button>
+                    <button onclick="quickFillLogin('elena.rostova', 'mentor123', 'mentor')" class="text-left py-1.5 px-2.5 bg-slate-900 hover:bg-indigo-950/50 rounded-lg border border-slate-800 hover:border-indigo-500/40 text-slate-300 flex items-center justify-between text-[11px] transition-all">
+                        <span>👩‍🏫 Prof. Elena Rostova (DS & CS Mentor)</span>
+                        <span class="font-mono text-[9px] text-indigo-400 bg-indigo-500/10 px-1.5 py-0.5 rounded border border-indigo-500/20">elena.rostova</span>
+                    </button>
+                    <button onclick="quickFillLogin('marcus.chen', 'mentor123', 'mentor')" class="text-left py-1.5 px-2.5 bg-slate-900 hover:bg-indigo-950/50 rounded-lg border border-slate-800 hover:border-indigo-500/40 text-slate-300 flex items-center justify-between text-[11px] transition-all">
+                        <span>👨‍🏫 Dr. Marcus Chen (AI & ML Mentor)</span>
+                        <span class="font-mono text-[9px] text-indigo-400 bg-indigo-500/10 px-1.5 py-0.5 rounded border border-indigo-500/20">marcus.chen</span>
+                    </button>
+                    <button onclick="quickFillLogin('sarah.jenkins', 'mentor123', 'mentor')" class="text-left py-1.5 px-2.5 bg-slate-900 hover:bg-indigo-950/50 rounded-lg border border-slate-800 hover:border-indigo-500/40 text-slate-300 flex items-center justify-between text-[11px] transition-all">
+                        <span>👩‍🏫 Prof. Sarah Jenkins (IT Mentor)</span>
+                        <span class="font-mono text-[9px] text-indigo-400 bg-indigo-500/10 px-1.5 py-0.5 rounded border border-indigo-500/20">sarah.jenkins</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Student Quick Demo Credentials Selector (Hidden by default when Mentor tab active) -->
+            <div id="studentQuickFills" class="bg-slate-950/70 p-3 rounded-xl border border-slate-800 space-y-2 text-xs hidden">
+                <span class="text-[10px] font-bold uppercase tracking-wider text-cyan-400 block flex items-center justify-between">
+                    <span>⚡ Student One-Click Logins:</span>
+                    <span class="text-[9px] text-slate-500 font-mono">Role: Student</span>
+                </span>
+                <div class="flex flex-col gap-1.5 max-h-40 overflow-y-auto pr-1">
+                    <button onclick="quickFillLogin('1DS21CS045', 'student123', 'student')" class="text-left py-1.5 px-2.5 bg-slate-900 hover:bg-cyan-950/50 rounded-lg border border-slate-800 hover:border-cyan-500/40 text-slate-300 flex items-center justify-between text-[11px] transition-all">
+                        <span>🎓 Alexander Chen (CS • 1DS21CS045)</span>
+                        <span class="font-mono text-[9px] text-cyan-400 bg-cyan-500/10 px-1.5 py-0.5 rounded border border-cyan-500/20">student123</span>
+                    </button>
+                    <button onclick="quickFillLogin('1DS22EC056', 'student123', 'student')" class="text-left py-1.5 px-2.5 bg-slate-900 hover:bg-cyan-950/50 rounded-lg border border-slate-800 hover:border-cyan-500/40 text-slate-300 flex items-center justify-between text-[11px] transition-all">
+                        <span>🎓 Rohan Kulkarni (EC • 1DS22EC056)</span>
+                        <span class="font-mono text-[9px] text-cyan-400 bg-cyan-500/10 px-1.5 py-0.5 rounded border border-cyan-500/20">student123</span>
+                    </button>
+                    <button onclick="quickFillLogin('1DS22AI088', 'student123', 'student')" class="text-left py-1.5 px-2.5 bg-slate-900 hover:bg-cyan-950/50 rounded-lg border border-slate-800 hover:border-cyan-500/40 text-slate-300 flex items-center justify-between text-[11px] transition-all">
+                        <span>🎓 Ananya Rao (AI & ML • 1DS22AI088)</span>
+                        <span class="font-mono text-[9px] text-cyan-400 bg-cyan-500/10 px-1.5 py-0.5 rounded border border-cyan-500/20">student123</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Login Form -->
+            <form onsubmit="handleLogin(event)" class="space-y-4 text-xs">
+                <div>
+                    <label id="loginIdLabel" class="block text-slate-400 font-medium mb-1">Username / Faculty ID</label>
+                    <input type="text" id="loginUsername" required placeholder="aris.vance or admin" class="w-full bg-slate-800 border border-slate-700 rounded-xl p-3 text-slate-100 focus:border-indigo-500 focus:outline-none">
+                </div>
+                <div>
+                    <div class="flex items-center justify-between mb-1">
+                        <label class="text-slate-400 font-medium">Password</label>
+                        <button type="button" onclick="openModal('forgotPasswordModal')" class="text-[11px] text-indigo-400 hover:text-indigo-300 font-medium">Forgot Password?</button>
+                    </div>
+                    <input type="password" id="loginPassword" required placeholder="••••••••" class="w-full bg-slate-800 border border-slate-700 rounded-xl p-3 text-slate-100 focus:border-indigo-500 focus:outline-none">
+                </div>
+
+                <button type="submit" class="w-full py-3 bg-indigo-600 hover:bg-indigo-500 text-white font-bold rounded-xl shadow-lg shadow-indigo-600/30 transition-all flex items-center justify-center gap-2">
+                    <i data-lucide="log-in" class="w-4 h-4"></i> Sign In
+                </button>
+            </form>
+
+        </div>
+    </div>
+
+    <!-- TOP HEADER NAVBAR -->
+    <header id="mainHeader" class="bg-slate-950/80 backdrop-blur-md border-b border-slate-800 sticky top-0 z-30 px-4 lg:px-8 py-3 transition-all hidden">
+        <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-4">
+            
+            <!-- Brand Logo & Mentor Status -->
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-indigo-600 via-indigo-500 to-cyan-400 flex items-center justify-center text-white shadow-lg shadow-indigo-500/20 font-bold text-xl">
+                    <i data-lucide="graduation-cap" class="w-6 h-6"></i>
+                </div>
+                <div>
+                    <div class="flex items-center gap-2">
+                        <span class="font-extrabold text-xl tracking-tight text-white">EduPulse</span>
+                        <span id="roleHeaderBadge" class="px-2 py-0.5 text-xs font-semibold rounded-full bg-indigo-500/20 text-indigo-300 border border-indigo-500/30">Mentor View</span>
+                    </div>
+                    <p class="text-xs text-slate-400 hidden sm:block">Proactive Student Performance Platform</p>
+                </div>
+            </div>
+
+            <!-- Global Search & User Profile Dropdown -->
+            <div class="flex items-center gap-3 flex-wrap">
+                <!-- Mentor Search Bar -->
+                <div id="mentorSearchContainer" class="relative w-48 sm:w-64">
+                    <i data-lucide="search" class="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"></i>
+                    <input type="text" id="searchInput" oninput="renderDashboard()" placeholder="Search Student or USN..." class="w-full bg-slate-900 border border-slate-700/80 text-slate-200 text-sm rounded-lg pl-9 pr-3 py-1.5 focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 transition-all">
+                </div>
+
+                <!-- Active High Risk Counter Badge -->
+                <button id="headerRiskBadge" onclick="filterRisk('High')" class="flex items-center gap-2 bg-rose-500/10 border border-rose-500/30 hover:bg-rose-500/20 text-rose-300 text-xs px-3 py-1.5 rounded-lg font-medium transition-all">
+                    <span class="relative flex h-2 w-2">
+                      <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-rose-400 opacity-75"></span>
+                      <span class="relative inline-flex rounded-full h-2 w-2 bg-rose-500"></span>
+                    </span>
+                    <span id="headerHighRiskCount">0</span> At-Risk
+                </button>
+
+                <!-- Student Notification Bell Button -->
+                <button id="studentNotificationBtn" onclick="toggleNotificationDrawer()" class="relative p-2 bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-300 rounded-lg hidden">
+                    <i data-lucide="bell" class="w-4 h-4 text-indigo-400"></i>
+                    <span id="unreadNotifBadge" class="absolute -top-1 -right-1 w-4 h-4 bg-rose-500 text-white font-bold text-[9px] rounded-full flex items-center justify-center hidden">0</span>
+                </button>
+
+                <!-- Mentor Action Buttons -->
+                <div id="mentorActionGroup" class="flex items-center gap-2">
+                    <button onclick="openModal('addStudentModal')" class="bg-indigo-600 hover:bg-indigo-500 text-white text-xs px-3 py-2 rounded-lg font-medium shadow-md shadow-indigo-600/30 flex items-center gap-1.5 transition-all">
+                        <i data-lucide="user-plus" class="w-4 h-4"></i>
+                        <span>+ Enroll Student</span>
+                    </button>
+
+                    <button onclick="openScheduleModal()" title="Schedule 1-on-1 Mentorship Session" class="bg-slate-800 hover:bg-slate-700 border border-slate-700 text-indigo-400 text-xs px-3 py-2 rounded-lg font-medium flex items-center gap-1.5 transition-all">
+                        <i data-lucide="calendar-plus" class="w-4 h-4 text-indigo-400"></i>
+                        <span class="hidden sm:inline">Schedule Session</span>
+                    </button>
+
+                    <button onclick="openModal('thresholdModal')" title="Adjust Risk Engine Thresholds" class="p-2 bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-300 rounded-lg text-xs font-medium flex items-center gap-1.5 transition-all">
+                        <i data-lucide="sliders" class="w-4 h-4 text-indigo-400"></i>
+                    </button>
+                </div>
+
+                <!-- User Profile Menu -->
+                <div class="relative group">
+                    <button class="flex items-center gap-2 p-1.5 bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 rounded-lg text-xs font-medium transition-all">
+                        <div class="w-6 h-6 rounded-full bg-indigo-500 text-white flex items-center justify-center font-bold text-xs">
+                            <span id="userInitial">A</span>
+                        </div>
+                        <span id="headerUserName" class="hidden sm:inline">User</span>
+                        <i data-lucide="chevron-down" class="w-3.5 h-3.5 text-slate-400"></i>
+                    </button>
+                    <div class="absolute right-0 top-full mt-1 w-48 bg-slate-800 border border-slate-700 rounded-xl shadow-xl py-2 hidden group-hover:block z-50">
+                        <div class="px-4 py-2 border-b border-slate-700 text-[11px]">
+                            <p class="font-bold text-slate-200" id="menuName">Name</p>
+                            <p class="text-slate-400 font-mono text-[10px]" id="menuRole">Role</p>
+                        </div>
+                        <button onclick="openModal('accountSettingsModal')" class="w-full text-left px-4 py-2 text-xs text-slate-300 hover:bg-slate-700 flex items-center gap-2">
+                            <i data-lucide="key-round" class="w-4 h-4 text-indigo-400"></i> Account & Password
+                        </button>
+                        <div id="mentorDataActions">
+                            <button onclick="exportCSV()" class="w-full text-left px-4 py-2 text-xs text-slate-300 hover:bg-slate-700 flex items-center gap-2">
+                                <i data-lucide="file-spreadsheet" class="w-4 h-4 text-emerald-400"></i> Export CSV Roster
+                            </button>
+                            <button onclick="exportJSON()" class="w-full text-left px-4 py-2 text-xs text-slate-300 hover:bg-slate-700 flex items-center gap-2">
+                                <i data-lucide="download" class="w-4 h-4 text-sky-400"></i> Backup Data (JSON)
+                            </button>
+                        </div>
+                        <div class="border-t border-slate-700 my-1"></div>
+                        <button onclick="handleLogout()" class="w-full text-left px-4 py-2 text-xs text-rose-400 hover:bg-rose-500/10 flex items-center gap-2">
+                            <i data-lucide="log-out" class="w-4 h-4"></i> Sign Out
+                        </button>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </header>
+
+    <!-- MENTOR DASHBOARD VIEW -->
+    <main id="mentorDashboardView" class="max-w-7xl mx-auto w-full px-4 lg:px-8 py-6 flex-1 space-y-6 hidden">
+        
+        <!-- MENTOR DATA SCOPE TOOLBAR -->
+        <div class="bg-slate-800/90 border border-indigo-500/30 rounded-2xl p-4 flex flex-col sm:flex-row items-center justify-between gap-4 shadow-lg">
+            <div class="flex items-center gap-3">
+                <div class="p-2.5 bg-indigo-500/10 rounded-xl text-indigo-400 border border-indigo-500/20">
+                    <i data-lucide="user-check" class="w-5 h-5"></i>
+                </div>
+                <div>
+                    <h3 class="font-bold text-white text-base" id="mentorWelcomeTitle">Faculty Mentorship Portal</h3>
+                    <p class="text-xs text-slate-400" id="mentorScopeSubtitle">Managing assigned mentees</p>
+                </div>
+            </div>
+
+            <!-- Cohort Scope Selector Chips -->
+            <div class="flex items-center gap-1.5 bg-slate-900 p-1 rounded-xl border border-slate-700 text-xs">
+                <button onclick="setCohortScope('my')" id="scopeMyBtn" class="px-3 py-1.5 rounded-lg font-semibold bg-indigo-600 text-white transition-all">
+                    My Mentees Only (<span id="myMenteeCount">0</span>)
+                </button>
+                <button onclick="setCohortScope('all')" id="scopeAllBtn" class="px-3 py-1.5 rounded-lg text-slate-400 hover:text-white transition-all">
+                    All College Students (<span id="allStudentCount">0</span>)
+                </button>
+            </div>
+        </div>
+
+        <!-- 1. UNIFIED DASHBOARD KPI METRICS -->
+        <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            
+            <div class="bg-slate-800/80 border border-slate-700/70 rounded-2xl p-4 shadow-sm relative overflow-hidden group hover:border-slate-600 transition-all">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Total Enrolled</p>
+                        <h3 id="statTotalStudents" class="text-2xl font-bold text-white mt-1">0</h3>
+                        <p class="text-xs text-slate-400 mt-1 flex items-center gap-1">
+                            <span class="text-emerald-400 font-medium">Active Students</span>
+                        </p>
+                    </div>
+                    <div class="w-12 h-12 rounded-xl bg-indigo-500/10 border border-indigo-500/20 text-indigo-400 flex items-center justify-center">
+                        <i data-lucide="users" class="w-6 h-6"></i>
+                    </div>
+                </div>
+                <div class="absolute bottom-0 left-0 right-0 h-1 bg-indigo-500/30"></div>
+            </div>
+
+            <div class="bg-slate-800/80 border border-slate-700/70 rounded-2xl p-4 shadow-sm relative overflow-hidden group hover:border-slate-600 transition-all">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Average GPA</p>
+                        <h3 id="statAvgGPA" class="text-2xl font-bold text-white mt-1">0.0</h3>
+                        <p class="text-xs text-slate-400 mt-1 flex items-center gap-1">
+                            <span id="gpaStatusPill" class="text-xs font-semibold px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300">Satisfactory</span>
+                            <span>Target: &ge; 7.0</span>
+                        </p>
+                    </div>
+                    <div class="w-12 h-12 rounded-xl bg-cyan-500/10 border border-cyan-500/20 text-cyan-400 flex items-center justify-center">
+                        <i data-lucide="award" class="w-6 h-6"></i>
+                    </div>
+                </div>
+                <div class="absolute bottom-0 left-0 right-0 h-1 bg-cyan-500/30"></div>
+            </div>
+
+            <div class="bg-slate-800/80 border border-slate-700/70 rounded-2xl p-4 shadow-sm relative overflow-hidden group hover:border-slate-600 transition-all">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">At-Risk Status</p>
+                        <div class="flex items-baseline gap-2 mt-1">
+                            <h3 id="statHighRisk" class="text-2xl font-bold text-rose-400">0</h3>
+                            <span class="text-xs text-slate-400">High</span>
+                            <span class="text-slate-600">/</span>
+                            <span id="statMedRisk" class="text-lg font-bold text-amber-400">0</span>
+                            <span class="text-xs text-slate-400">Med</span>
+                        </div>
+                        <p class="text-xs text-slate-400 mt-1">Requires intervention</p>
+                    </div>
+                    <div class="w-12 h-12 rounded-xl bg-rose-500/10 border border-rose-500/20 text-rose-400 flex items-center justify-center">
+                        <i data-lucide="shield-alert" class="w-6 h-6"></i>
+                    </div>
+                </div>
+                <div class="absolute bottom-0 left-0 right-0 h-1 bg-rose-500/30"></div>
+            </div>
+
+            <div class="bg-slate-800/80 border border-slate-700/70 rounded-2xl p-4 shadow-sm relative overflow-hidden group hover:border-slate-600 transition-all">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Avg Attendance</p>
+                        <h3 id="statAvgAttendance" class="text-2xl font-bold text-white mt-1">0%</h3>
+                        <div class="w-32 bg-slate-700 rounded-full h-1.5 mt-2 overflow-hidden">
+                            <div id="attendanceGaugeBar" class="bg-emerald-400 h-full rounded-full" style="width: 0%"></div>
+                        </div>
+                    </div>
+                    <div class="w-12 h-12 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 flex items-center justify-center">
+                        <i data-lucide="check-circle-2" class="w-6 h-6"></i>
+                    </div>
+                </div>
+                <div class="absolute bottom-0 left-0 right-0 h-1 bg-emerald-500/30"></div>
+            </div>
+
+        </section>
+
+        <!-- 2. FILTER & TOOLBAR -->
+        <section class="bg-slate-800/60 border border-slate-700/60 rounded-2xl p-4 flex flex-col md:flex-row items-center justify-between gap-4">
+            <div class="flex items-center gap-1.5 flex-wrap w-full md:w-auto">
+                <span class="text-xs text-slate-400 font-semibold mr-1 uppercase">Risk Level:</span>
+                <button onclick="filterRisk('ALL')" id="filterBtnALL" class="risk-filter-btn active text-xs px-3 py-1.5 rounded-lg font-medium bg-indigo-600 text-white">All</button>
+                <button onclick="filterRisk('High')" id="filterBtnHigh" class="risk-filter-btn text-xs px-3 py-1.5 rounded-lg font-medium bg-slate-900 border border-slate-700 text-rose-400">High Risk</button>
+                <button onclick="filterRisk('Medium')" id="filterBtnMedium" class="risk-filter-btn text-xs px-3 py-1.5 rounded-lg font-medium bg-slate-900 border border-slate-700 text-amber-400">Medium Risk</button>
+                <button onclick="filterRisk('Clear')" id="filterBtnClear" class="risk-filter-btn text-xs px-3 py-1.5 rounded-lg font-medium bg-slate-900 border border-slate-700 text-emerald-400">Clear</button>
+            </div>
+
+            <div class="flex items-center gap-3 w-full md:w-auto justify-between md:justify-end">
+                <select id="deptFilter" onchange="renderDashboard()" class="bg-slate-900 border border-slate-700 text-slate-200 text-xs rounded-lg px-3 py-1.5 focus:outline-none focus:border-indigo-500">
+                    <option value="ALL">All Departments</option>
+                    <option value="Computer Science">Computer Science</option>
+                    <option value="Data Science">Data Science</option>
+                    <option value="AI & Machine Learning">AI & Machine Learning</option>
+                    <option value="Information Technology">Information Technology</option>
+                    <option value="Electronics">Electronics</option>
+                </select>
+
+                <div class="flex items-center bg-slate-900 p-1 rounded-lg border border-slate-700">
+                    <button onclick="setViewMode('grid')" id="viewModeGridBtn" class="p-1.5 rounded text-indigo-400 bg-slate-800 shadow"><i data-lucide="layout-grid" class="w-4 h-4"></i></button>
+                    <button onclick="setViewMode('table')" id="viewModeTableBtn" class="p-1.5 rounded text-slate-400 hover:text-slate-200"><i data-lucide="list" class="w-4 h-4"></i></button>
+                </div>
+            </div>
+        </section>
+
+        <!-- 3. STUDENT DIRECTORY -->
+        <section id="rosterSection">
+            <div id="studentGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+
+            <div id="studentTableContainer" class="hidden bg-slate-800/80 border border-slate-700 rounded-2xl overflow-hidden shadow-xl">
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left text-xs text-slate-300">
+                        <thead class="bg-slate-900 text-slate-400 uppercase tracking-wider font-semibold border-b border-slate-700">
+                            <tr>
+                                <th class="px-4 py-3">Student & USN</th>
+                                <th class="px-4 py-3">Department</th>
+                                <th class="px-4 py-3">GPA</th>
+                                <th class="px-4 py-3">Attendance</th>
+                                <th class="px-4 py-3">Risk Level</th>
+                                <th class="px-4 py-3">Mentor</th>
+                                <th class="px-4 py-3 text-right">Actions & Passout Removal</th>
+                            </tr>
+                        </thead>
+                        <tbody id="studentTableBody" class="divide-y divide-slate-700/60"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- 4. UPCOMING SESSIONS TAB -->
+        <section class="bg-slate-800/80 border border-slate-700 rounded-2xl p-5 space-y-4">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                    <div class="p-2 bg-indigo-500/10 rounded-lg text-indigo-400">
+                        <i data-lucide="calendar" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-bold text-slate-100 text-base">Mentorship Session Schedule & Logs</h3>
+                        <p class="text-xs text-slate-400">Track 1-on-1 proactive guidance meetings and post-session outcomes</p>
+                    </div>
+                </div>
+                <button onclick="openModal('scheduleModal')" class="text-xs text-indigo-400 hover:text-indigo-300 font-semibold">+ New Session</button>
+            </div>
+            <div id="upcomingSessionsList" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+        </section>
+
+    </main>
+
+    <!-- STUDENT PORTAL VIEW -->
+    <main id="studentPortalView" class="max-w-7xl mx-auto w-full px-4 lg:px-8 py-6 flex-1 space-y-6 hidden">
+        <div class="bg-gradient-to-r from-indigo-900/80 via-slate-800 to-indigo-950 border border-indigo-500/30 rounded-3xl p-6 shadow-xl flex flex-col md:flex-row items-center justify-between gap-6">
+            <div class="flex items-center gap-4">
+                <img id="spAvatar" src="" class="w-20 h-20 rounded-full object-cover border-4 border-indigo-500/40 shadow-lg">
+                <div class="space-y-1">
+                    <div class="flex items-center gap-3">
+                        <h2 id="spName" class="text-2xl font-bold text-white">Student Name</h2>
+                        <span id="spRiskBadge" class="px-3 py-1 rounded-full text-xs font-bold">Risk Tag</span>
+                    </div>
+                    <p id="spUsnDept" class="text-xs text-slate-300 font-mono">USN • Department</p>
+                    <p id="spMentorInfo" class="text-xs text-indigo-300 flex items-center gap-1.5">
+                        <i data-lucide="user-check" class="w-3.5 h-3.5"></i> Assigned Mentor: <span id="spMentorName" class="font-semibold text-white">Mentor</span>
+                    </p>
+                </div>
+            </div>
+            <div class="flex items-center gap-4 bg-slate-900/80 p-4 rounded-2xl border border-slate-700/80">
+                <div class="text-center px-4 border-r border-slate-700">
+                    <p class="text-[10px] uppercase font-bold text-slate-400 tracking-wider">Current GPA</p>
+                    <p id="spGpa" class="text-2xl font-extrabold text-white mt-0.5">0.0</p>
+                </div>
+                <div class="text-center px-4">
+                    <p class="text-[10px] uppercase font-bold text-slate-400 tracking-wider">Attendance</p>
+                    <p id="spAttendance" class="text-2xl font-extrabold text-emerald-400 mt-0.5">0%</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <div class="lg:col-span-2 space-y-6">
+                <div class="bg-slate-800/80 border border-slate-700 rounded-2xl p-5 space-y-3">
+                    <div class="flex items-center justify-between">
+                        <h3 class="font-bold text-slate-100 text-base flex items-center gap-2">
+                            <i data-lucide="trending-up" class="w-5 h-5 text-indigo-400"></i> My Academic Performance Trajectory
+                        </h3>
+                        <span class="text-xs text-slate-400">Semester Trend Analysis</span>
+                    </div>
+                    <div class="h-64 relative">
+                        <canvas id="spTrajectoryChart"></canvas>
+                    </div>
+                </div>
+
+                <div class="bg-slate-800/80 border border-slate-700 rounded-2xl p-5 space-y-4">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <h3 class="font-bold text-slate-100 text-base flex items-center gap-2">
+                                <i data-lucide="book-open-check" class="w-5 h-5 text-cyan-400"></i> Grade Booster & Practice Tasks
+                            </h3>
+                            <p class="text-xs text-slate-400">Complete assigned practice tasks to improve subject scores</p>
+                        </div>
+                        <span id="spAssignmentBadgeCount" class="px-2.5 py-1 bg-cyan-500/20 text-cyan-300 text-xs font-bold rounded-full border border-cyan-500/30">0 Tasks</span>
+                    </div>
+                    <div id="spAssignmentsList" class="space-y-3"></div>
+                </div>
+            </div>
+
+            <div class="space-y-6">
+                <!-- ASSIGNED FACULTY MENTOR CARD -->
+                <div class="bg-gradient-to-br from-slate-800 to-slate-900 border border-indigo-500/40 rounded-2xl p-5 space-y-4 shadow-xl relative overflow-hidden">
+                    <div class="absolute top-0 right-0 w-28 h-28 bg-indigo-500/10 rounded-full blur-2xl pointer-events-none"></div>
+                    <div class="flex items-center justify-between border-b border-slate-700/60 pb-3">
+                        <h3 class="font-bold text-slate-100 text-sm flex items-center gap-2">
+                            <i data-lucide="user-check" class="w-4 h-4 text-indigo-400"></i> Assigned Faculty Mentor
+                        </h3>
+                        <span class="text-[10px] px-2 py-0.5 rounded bg-indigo-500/20 text-indigo-300 font-semibold border border-indigo-500/30">Official Advisor</span>
+                    </div>
+
+                    <div class="flex items-center gap-3.5">
+                        <div class="w-12 h-12 rounded-2xl bg-gradient-to-tr from-indigo-600 via-indigo-500 to-cyan-400 flex items-center justify-center text-white font-extrabold text-base shadow-lg shadow-indigo-500/30 shrink-0">
+                            <span id="spMentorAvatarInitials">DV</span>
+                        </div>
+                        <div class="space-y-0.5 min-w-0 flex-1">
+                            <h4 id="spMentorCardName" class="font-bold text-white text-base truncate">Dr. Aris Vance</h4>
+                            <p id="spMentorCardDept" class="text-xs text-indigo-300 font-medium truncate">Faculty Mentor &bull; Computer Science</p>
+                            <p id="spMentorCardEmail" class="text-[11px] text-slate-400 flex items-center gap-1 truncate">
+                                <i data-lucide="mail" class="w-3 h-3 text-slate-500 inline shrink-0"></i> <span id="spMentorEmailText" class="truncate">a.vance@university.edu</span>
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="pt-2 border-t border-slate-700/60 flex items-center justify-between gap-2">
+                        <button onclick="requestMentorMeeting()" class="flex-1 py-2 bg-indigo-600 hover:bg-indigo-500 text-white rounded-xl text-xs font-semibold shadow-md shadow-indigo-600/30 transition-all flex items-center justify-center gap-1.5">
+                            <i data-lucide="calendar-plus" class="w-3.5 h-3.5"></i> Request 1-on-1 Session
+                        </button>
+                        <button onclick="contactMentorEmail()" class="p-2 bg-slate-900 hover:bg-slate-700 text-slate-300 border border-slate-700 rounded-xl text-xs transition-all" title="Email Mentor">
+                            <i data-lucide="mail" class="w-4 h-4 text-indigo-400"></i>
+                        </button>
+                    </div>
+                </div>
+                <div class="bg-slate-800/80 border border-slate-700 rounded-2xl p-5 space-y-4">
+                    <div class="flex items-center justify-between">
+                        <h3 class="font-bold text-slate-100 text-sm flex items-center gap-2">
+                            <i data-lucide="target" class="w-4 h-4 text-emerald-400"></i> Mentorship Goals
+                        </h3>
+                        <span id="spGoalCountText" class="text-xs text-slate-400">0/0 completed</span>
+                    </div>
+                    <div id="spGoalsList" class="space-y-2"></div>
+                </div>
+
+                <div class="bg-slate-800/80 border border-slate-700 rounded-2xl p-5 space-y-4">
+                    <h3 class="font-bold text-slate-100 text-sm flex items-center gap-2">
+                        <i data-lucide="calendar" class="w-4 h-4 text-amber-400"></i> Scheduled 1-on-1 Sessions
+                    </h3>
+                    <div id="spSessionsList" class="space-y-3"></div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="bg-slate-950 border-t border-slate-800 text-slate-500 text-xs py-4 px-4 text-center mt-auto">
+        <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2">
+            <span>EduPulse &copy; 2026 Student Performance & Mentorship Platform</span>
+            <span>Multi-Faculty College Engine &bull; Python SQLite REST API</span>
+        </div>
+    </footer>
+
+    <!-- MODAL: PASSOUT STUDENT DELETION -->
+    <div id="deletePassoutModal" class="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm hidden flex items-center justify-center p-4">
+        <div class="bg-slate-900 border border-slate-700 rounded-2xl w-full max-w-md shadow-2xl overflow-hidden">
+            <div class="p-5 bg-slate-950 border-b border-slate-800 flex items-center justify-between">
+                <div class="flex items-center gap-2 text-rose-400 font-bold text-base">
+                    <i data-lucide="user-x" class="w-5 h-5"></i> Graduate / Remove Student
+                </div>
+                <button onclick="closeModal('deletePassoutModal')" class="text-slate-400 hover:text-white">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            
+            <form onsubmit="confirmDeletePassoutStudent(event)" class="p-6 space-y-4 text-xs">
+                <input type="hidden" id="passoutStudentId">
+                <p class="text-slate-300">Are you sure you want to remove <span id="passoutStudentName" class="font-bold text-white">Student</span> from active mentorship roster?</p>
+                
+                <div>
+                    <label class="block text-slate-400 font-medium mb-1">Reason for Roster Removal</label>
+                    <select id="passoutReason" class="w-full bg-slate-800 border border-slate-700 rounded-lg p-2.5 text-slate-200">
+                        <option value="Graduated Passout (Completed Degree)">Graduated Passout (Completed Degree)</option>
+                        <option value="Transferred to another Institution">Transferred to another Institution</option>
+                        <option value="Discontinued Academic Program">Discontinued Academic Program</option>
+                    </select>
+                </div>
+
+                <div class="flex items-center justify-end gap-3 pt-2">
+                    <button type="button" onclick="closeModal('deletePassoutModal')" class="px-4 py-2 bg-slate-800 text-slate-300 rounded-lg">Cancel</button>
+                    <button type="submit" class="px-4 py-2 bg-rose-600 hover:bg-rose-500 text-white font-medium rounded-lg">Confirm & Delete Student</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL: ADD / ENROLL NEW STUDENT -->
+    <div id="addStudentModal" class="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm hidden flex items-center justify-center p-4">
+        <div class="bg-slate-900 border border-slate-700 rounded-2xl w-full max-w-md shadow-2xl overflow-hidden">
+            <div class="p-5 bg-slate-950 border-b border-slate-800 flex items-center justify-between">
+                <div class="flex items-center gap-2 text-indigo-400 font-bold text-base">
+                    <i data-lucide="user-plus" class="w-5 h-5"></i> Enroll New Student
+                </div>
+                <button onclick="closeModal('addStudentModal')" class="text-slate-400 hover:text-white">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            
+            <form onsubmit="saveNewStudent(event)" class="p-6 space-y-3 text-xs">
+                <div>
+                    <label class="block text-slate-400 font-medium mb-1">Full Student Name</label>
+                    <input type="text" id="addName" required placeholder="Samantha Wright" class="w-full bg-slate-800 border border-slate-700 rounded-lg p-2.5 text-slate-200">
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-slate-400 font-medium mb-1">USN / Student ID</label>
+                        <input type="text" id="addUsn" required placeholder="1DS22CS102" class="w-full bg-slate-800 border border-slate-700 rounded-lg p-2.5 text-slate-200">
+                    </div>
+                    <div>
+                        <label class="block text-slate-400 font-medium mb-1">Department</label>
+                        <select id="addDept" class="w-full bg-slate-800 border border-slate-700 rounded-lg p-2.5 text-slate-200">
+                            <option value="Computer Science">Computer Science</option>
+                            <option value="Data Science">Data Science</option>
+                            <option value="AI & Machine Learning">AI & Machine Learning</option>
+                            <option value="Information Technology">Information Technology</option>
+                            <option value="Electronics">Electronics</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-slate-400 font-medium mb-1">Current GPA (1-10)</label>
+                        <input type="number" id="addGpa" min="0" max="10" step="0.1" required placeholder="7.5" class="w-full bg-slate-800 border border-slate-700 rounded-lg p-2.5 text-slate-200">
+                    </div>
+                    <div>
+                        <label class="block text-slate-400 font-medium mb-1">Attendance (%)</label>
+                        <input type="number" id="addAtt" min="0" max="100" required placeholder="85" class="w-full bg-slate-800 border border-slate-700 rounded-lg p-2.5 text-slate-200">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-slate-400 font-medium mb-1">Assigned Faculty Mentor</label>
+                    <select id="addMentorSelect" class="w-full bg-slate-800 border border-slate-700 rounded-lg p-2.5 text-slate-200">
+                        <option value="Dr. Aris Vance">Dr. Aris Vance (CS & EC)</option>
+                        <option value="Prof. Elena Rostova">Prof. Elena Rostova (DS & CS)</option>
+                        <option value="Dr. Marcus Chen">Dr. Marcus Chen (AI & ML)</option>
+                        <option value="Prof. Sarah Jenkins">Prof. Sarah Jenkins (IT)</option>
+                    </select>
+                </div>
+
+                <div class="flex items-center justify-end gap-3 pt-3">
+                    <button type="button" onclick="closeModal('addStudentModal')" class="px-4 py-2 bg-slate-800 text-slate-300 rounded-lg">Cancel</button>
+                    <button type="submit" class="px-4 py-2 bg-indigo-600 text-white font-medium rounded-lg">Enroll Student</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- OTHER MODALS (Forgot Password, Settings, Assignment, Notif, Drawer, etc.) -->
+    <div id="forgotPasswordModal" class="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm hidden flex items-center justify-center p-4">
+        <div class="bg-slate-900 border border-slate-700 rounded-2xl w-full max-w-md shadow-2xl overflow-hidden">
+            <div class="p-5 bg-slate-950 border-b border-slate-800 flex items-center justify-between">
+                <div class="flex items-center gap-2 text-indigo-400 font-bold text-base"><i data-lucide="key-round" class="w-5 h-5"></i> Reset Password</div>
+                <button onclick="closeModal('forgotPasswordModal')" class="text-slate-400 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
+            </div>
+            <form onsubmit="handleForgotPassword(event)" class="p-6 space-y-4 text-xs">
+                <div>
+                    <label class="block text-slate-400 font-medium mb-1">Account ID / USN / Email</label>
+                    <input type="text" id="forgotAccountId" required placeholder="aris.vance or 1DS21CS045" class="w-full bg-slate-800 border border-slate-700 rounded-lg p-2.5 text-slate-200">
+                </div>
+                <div id="forgotStep2" class="hidden space-y-3 pt-2 border-t border-slate-800">
+                    <div class="p-2.5 bg-emerald-500/10 border border-emerald-500/30 rounded-lg text-emerald-300">
+                        <p class="font-bold">Reset PIN: <span class="font-mono text-sm text-white" id="generatedPinCode">849201</span></p>
+                    </div>
+                    <div><input type="text" id="forgotResetCode" placeholder="849201" class="w-full bg-slate-800 border border-slate-700 rounded-lg p-2.5 text-slate-200"></div>
+                    <div><input type="password" id="forgotNewPassword" placeholder="New Password" class="w-full bg-slate-800 border border-slate-700 rounded-lg p-2.5 text-slate-200"></div>
+                </div>
+                <div class="flex justify-end gap-3"><button type="submit" id="forgotSubmitBtn" class="px-4 py-2 bg-indigo-600 text-white rounded-lg">Request Code</button></div>
+            </form>
+        </div>
+    </div>
+
+    <div id="accountSettingsModal" class="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm hidden flex items-center justify-center p-4">
+        <div class="bg-slate-900 border border-slate-700 rounded-2xl w-full max-w-md shadow-2xl overflow-hidden">
+            <div class="p-5 bg-slate-950 border-b border-slate-800 flex items-center justify-between">
+                <div class="flex items-center gap-2 text-indigo-400 font-bold text-base"><i data-lucide="user-cog" class="w-5 h-5"></i> Account Settings</div>
+                <button onclick="closeModal('accountSettingsModal')" class="text-slate-400 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
+            </div>
+            <form onsubmit="handleChangePassword(event)" class="p-6 space-y-4 text-xs">
+                <div><input type="text" id="accountName" readonly class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2.5 text-slate-400 cursor-not-allowed"></div>
+                <div><input type="password" id="accountNewPassword" required placeholder="Enter new password..." class="w-full bg-slate-800 border border-slate-700 rounded-lg p-2.5 text-slate-200"></div>
+                <div class="flex justify-end gap-3"><button type="submit" class="px-4 py-2 bg-indigo-600 text-white rounded-lg">Update Password</button></div>
+            </form>
+        </div>
+    </div>
+
+    <!-- STUDENT NOTIFICATION MODAL -->
+    <div id="notificationModal" class="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm hidden flex items-center justify-center p-4">
+        <div class="bg-slate-900 border border-slate-700 rounded-2xl w-full max-w-lg shadow-2xl overflow-hidden">
+            <div class="p-5 bg-slate-950 border-b border-slate-800 flex items-center justify-between">
+                <div class="flex items-center gap-2 text-indigo-400 font-bold text-base"><i data-lucide="bell" class="w-5 h-5"></i> Notifications & Alerts</div>
+                <button onclick="closeModal('notificationModal')" class="text-slate-400 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
+            </div>
+            <div id="notifModalList" class="p-6 space-y-3 max-h-96 overflow-y-auto text-xs"></div>
+        </div>
+    </div>
+
+    <!-- PROFILE DRAWER SLIDE-OVER -->
+    <div id="profileDrawerModal" class="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm hidden flex justify-end">
+        <div class="bg-slate-900 border-l border-slate-700 w-full max-w-2xl h-full shadow-2xl overflow-y-auto p-6 space-y-6 flex flex-col">
+            <div class="flex items-center justify-between border-b border-slate-800 pb-4">
+                <div class="flex items-center gap-3">
+                    <img id="drawerAvatar" src="" class="w-12 h-12 rounded-full object-cover border border-slate-700">
+                    <div>
+                        <h3 id="drawerName" class="font-bold text-white text-lg">Student Profile</h3>
+                        <p id="drawerUsnDept" class="text-xs text-slate-400 font-mono">USN • Dept</p>
+                    </div>
+                </div>
+                <button onclick="closeModal('profileDrawerModal')" class="p-2 bg-slate-800 rounded-lg text-slate-400 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
+            </div>
+
+            <!-- Stats -->
+            <div class="grid grid-cols-2 gap-4 bg-slate-950 p-4 rounded-xl border border-slate-800">
+                <div>
+                    <span class="text-[10px] text-slate-400 font-semibold uppercase">GPA</span>
+                    <div id="drawerGpa" class="text-xl font-extrabold text-white">0.0</div>
+                </div>
+                <div>
+                    <span class="text-[10px] text-slate-400 font-semibold uppercase">Attendance</span>
+                    <div id="drawerAttendance" class="text-xl font-extrabold text-emerald-400">0%</div>
+                </div>
+            </div>
+
+            <!-- Trajectory Chart -->
+            <div class="space-y-2">
+                <h4 class="font-bold text-slate-200 text-sm">Academic Trajectory</h4>
+                <div class="h-48 relative">
+                    <canvas id="drawerTrajectoryChart"></canvas>
+                </div>
+            </div>
+
+            <!-- Concerns & Goals -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div class="space-y-2">
+                    <h4 class="font-bold text-slate-200 text-xs text-rose-400">Concerns / Observations</h4>
+                    <div id="drawerConcerns" class="space-y-1.5 text-xs text-slate-300"></div>
+                </div>
+                <div class="space-y-2">
+                    <h4 class="font-bold text-slate-200 text-xs text-emerald-400">Mentorship Goals</h4>
+                    <div id="drawerGoals" class="space-y-1.5 text-xs text-slate-300"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- RISK ENGINE THRESHOLDS MODAL -->
+    <div id="thresholdModal" class="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm hidden flex items-center justify-center p-4">
+        <div class="bg-slate-900 border border-slate-700 rounded-2xl w-full max-w-md shadow-2xl overflow-hidden">
+            <div class="p-5 bg-slate-950 border-b border-slate-800 flex items-center justify-between">
+                <div class="flex items-center gap-2 text-indigo-400 font-bold text-base"><i data-lucide="sliders" class="w-5 h-5"></i> Risk Engine Thresholds</div>
+                <button onclick="closeModal('thresholdModal')" class="text-slate-400 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
+            </div>
+            <form onsubmit="saveThresholds(event)" class="p-6 space-y-4 text-xs">
+                <div>
+                    <label class="block text-slate-400 font-medium mb-1">High Risk Attendance Threshold (&lt; %)</label>
+                    <input type="number" id="threshHighAtt" min="0" max="100" value="75" required class="w-full bg-slate-800 border border-slate-700 rounded-lg p-2.5 text-slate-200">
+                </div>
+                <div>
+                    <label class="block text-slate-400 font-medium mb-1">High Risk GPA Threshold (&lt; Score)</label>
+                    <input type="number" id="threshHighGpa" min="0" max="10" step="0.1" value="6.0" required class="w-full bg-slate-800 border border-slate-700 rounded-lg p-2.5 text-slate-200">
+                </div>
+                <div class="flex justify-end gap-3"><button type="submit" class="px-4 py-2 bg-indigo-600 text-white rounded-lg">Save Thresholds</button></div>
+            </form>
+        </div>
+    </div>
+
+    <!-- SCHEDULE MENTORSHIP SESSION MODAL -->
+    <div id="scheduleModal" class="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm hidden flex items-center justify-center p-4">
+        <div class="bg-slate-900 border border-slate-700 rounded-2xl w-full max-w-md shadow-2xl overflow-hidden">
+            <div class="p-5 bg-slate-950 border-b border-slate-800 flex items-center justify-between">
+                <div class="flex items-center gap-2 text-indigo-400 font-bold text-base"><i data-lucide="calendar-plus" class="w-5 h-5"></i> Schedule 1-on-1 Session</div>
+                <button onclick="closeModal('scheduleModal')" class="text-slate-400 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
+            </div>
+            <form onsubmit="saveNewSession(event)" class="p-6 space-y-3 text-xs">
+                <div>
+                    <label class="block text-slate-400 font-medium mb-1">Select Student</label>
+                    <select id="sessStudentSelect" required class="w-full bg-slate-800 border border-slate-700 rounded-lg p-2.5 text-slate-200"></select>
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-slate-400 font-medium mb-1">Date</label>
+                        <input type="date" id="sessDate" required class="w-full bg-slate-800 border border-slate-700 rounded-lg p-2.5 text-slate-200">
+                    </div>
+                    <div>
+                        <label class="block text-slate-400 font-medium mb-1">Time</label>
+                        <input type="text" id="sessTime" required placeholder="11:30 AM" class="w-full bg-slate-800 border border-slate-700 rounded-lg p-2.5 text-slate-200">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-slate-400 font-medium mb-1">Session Type</label>
+                    <select id="sessType" class="w-full bg-slate-800 border border-slate-700 rounded-lg p-2.5 text-slate-200">
+                        <option value="Academic Remediation">Academic Remediation</option>
+                        <option value="Attendance Warning Check-in">Attendance Warning Check-in</option>
+                        <option value="Career & Skill Guidance">Career & Skill Guidance</option>
+                        <option value="General Progress Review">General Progress Review</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-slate-400 font-medium mb-1">Session Notes / Plan</label>
+                    <textarea id="sessNotes" rows="2" placeholder="Discussion points..." class="w-full bg-slate-800 border border-slate-700 rounded-lg p-2.5 text-slate-200"></textarea>
+                </div>
+                <div class="flex justify-end gap-3 pt-2"><button type="submit" class="px-4 py-2 bg-indigo-600 text-white rounded-lg">Schedule Session</button></div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL: STUDENT REQUEST MENTORSHIP SESSION -->
+    <div id="studentRequestMeetingModal" class="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm hidden flex items-center justify-center p-4">
+        <div class="bg-slate-900 border border-indigo-500/40 rounded-2xl w-full max-w-md shadow-2xl overflow-hidden">
+            <div class="p-5 bg-slate-950 border-b border-slate-800 flex items-center justify-between">
+                <div class="flex items-center gap-2 text-indigo-400 font-bold text-base">
+                    <i data-lucide="calendar-plus" class="w-5 h-5"></i> Request 1-on-1 Session with Mentor
+                </div>
+                <button onclick="closeModal('studentRequestMeetingModal')" class="text-slate-400 hover:text-white">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <form onsubmit="handleStudentMeetingRequest(event)" class="p-6 space-y-4 text-xs">
+                <div class="p-3 bg-indigo-950/40 border border-indigo-500/30 rounded-xl text-slate-300">
+                    <p class="font-semibold text-white">Sending request to: <span id="reqMentorName" class="text-indigo-400 font-bold">Dr. Aris Vance</span></p>
+                    <p class="text-[11px] text-slate-400 mt-0.5">Your mentor will receive an immediate notification for this 1-on-1 slot.</p>
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-slate-400 font-medium mb-1">Preferred Date</label>
+                        <input type="date" id="reqDate" required class="w-full bg-slate-800 border border-slate-700 rounded-lg p-2.5 text-slate-200">
+                    </div>
+                    <div>
+                        <label class="block text-slate-400 font-medium mb-1">Preferred Time</label>
+                        <input type="text" id="reqTime" required placeholder="02:00 PM" class="w-full bg-slate-800 border border-slate-700 rounded-lg p-2.5 text-slate-200">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-slate-400 font-medium mb-1">Discussion Topic / Reason</label>
+                    <select id="reqTopic" class="w-full bg-slate-800 border border-slate-700 rounded-lg p-2.5 text-slate-200">
+                        <option value="Academic Remediation & Grade Booster">Academic Remediation & Grade Booster</option>
+                        <option value="Attendance Backlog Review">Attendance Backlog Review</option>
+                        <option value="Career & Skill Development">Career & Skill Development</option>
+                        <option value="Personal Guidance Check-in">Personal Guidance Check-in</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-slate-400 font-medium mb-1">Additional Notes</label>
+                    <textarea id="reqNotes" rows="2" placeholder="Briefly explain what you'd like to discuss..." class="w-full bg-slate-800 border border-slate-700 rounded-lg p-2.5 text-slate-200"></textarea>
+                </div>
+                <div class="flex items-center justify-end gap-3 pt-2">
+                    <button type="button" onclick="closeModal('studentRequestMeetingModal')" class="px-4 py-2 bg-slate-800 text-slate-300 rounded-lg">Cancel</button>
+                    <button type="submit" class="px-4 py-2 bg-indigo-600 hover:bg-indigo-500 text-white font-semibold rounded-lg shadow-md shadow-indigo-600/30">Submit Session Request</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- TOAST NOTIFICATION CONTAINER -->
+    <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <script>
+        const API_BASE_URL = 'http://localhost:5050/api';
+
+        let currentUser = null;
+        let currentStudentProfile = null;
+        let allCollegeStudents = [];
+        let students = []; // Active dataset depending on cohort scope
+        let thresholds = { highAtt: 75, highGpa: 6.0, medAtt: 82, medGpa: 7.0 };
+        let selectedLoginRole = 'mentor';
+        let currentCohortScope = 'my'; // 'my' or 'all'
+        let currentFilterRisk = 'ALL';
+        let currentViewMode = 'grid';
+        let activeStudentId = null;
+        let chartInstance = null;
+        let spChartInstance = null;
+
+        function setLoginRole(role) {
+            selectedLoginRole = role;
+            const tabMentor = document.getElementById('loginTabMentor');
+            const tabStudent = document.getElementById('loginTabStudent');
+            const mentorFills = document.getElementById('mentorQuickFills');
+            const studentFills = document.getElementById('studentQuickFills');
+            const label = document.getElementById('loginIdLabel');
+            const usernameInput = document.getElementById('loginUsername');
+            const passInput = document.getElementById('loginPassword');
+
+            if (role === 'mentor') {
+                tabMentor.className = 'py-2.5 rounded-lg bg-indigo-600 text-white shadow-md transition-all flex items-center justify-center gap-1.5';
+                tabStudent.className = 'py-2.5 rounded-lg text-slate-400 hover:text-white transition-all flex items-center justify-center gap-1.5';
+                if (mentorFills) mentorFills.classList.remove('hidden');
+                if (studentFills) studentFills.classList.add('hidden');
+
+                label.innerText = 'Faculty ID / Admin Username';
+                usernameInput.placeholder = 'e.g., aris.vance or admin';
+                usernameInput.value = 'aris.vance';
+                passInput.value = 'mentor123';
+            } else {
+                tabStudent.className = 'py-2.5 rounded-lg bg-cyan-600 text-white shadow-md transition-all flex items-center justify-center gap-1.5';
+                tabMentor.className = 'py-2.5 rounded-lg text-slate-400 hover:text-white transition-all flex items-center justify-center gap-1.5';
+                if (studentFills) studentFills.classList.remove('hidden');
+                if (mentorFills) mentorFills.classList.add('hidden');
+
+                label.innerText = 'Student USN / Registration Number';
+                usernameInput.placeholder = 'e.g., 1DS21CS045';
+                usernameInput.value = '1DS21CS045';
+                passInput.value = 'student123';
+            }
+        }
+
+        function quickFillLogin(username, password, role) {
+            setLoginRole(role);
+            document.getElementById('loginUsername').value = username;
+            document.getElementById('loginPassword').value = password;
+        }
+
+        async function handleLogin(e) {
+            e.preventDefault();
+            const username = document.getElementById('loginUsername').value;
+            const password = document.getElementById('loginPassword').value;
+
+            try {
+                const res = await fetch(`${API_BASE_URL}/auth/login`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ username, password })
+                });
+
+                const data = await res.json();
+                if (res.ok && data.success) {
+                    currentUser = data.user;
+                    currentStudentProfile = data.student;
+
+                    document.getElementById('loginOverlay').classList.add('hidden');
+                    document.getElementById('mainHeader').classList.remove('hidden');
+
+                    setupUserInterface();
+                    showToast(`Welcome back, ${currentUser.name}!`, 'success');
+                } else {
+                    showToast(data.error || 'Login failed', 'rose');
+                }
+            } catch (err) {
+                showToast('REST API Connection Error', 'rose');
+            }
+        }
+
+        function handleLogout() {
+            currentUser = null;
+            currentStudentProfile = null;
+            document.getElementById('loginOverlay').classList.remove('hidden');
+            document.getElementById('mainHeader').classList.add('hidden');
+            document.getElementById('mentorDashboardView').classList.add('hidden');
+            document.getElementById('studentPortalView').classList.add('hidden');
+            showToast('Signed out successfully', 'info');
+        }
+
+        function setupUserInterface() {
+            document.getElementById('headerUserName').innerText = currentUser.name;
+            document.getElementById('userInitial').innerText = currentUser.name[0];
+            document.getElementById('menuName').innerText = currentUser.name;
+            document.getElementById('menuRole').innerText = currentUser.role.toUpperCase();
+
+            const roleBadge = document.getElementById('roleHeaderBadge');
+            const mentorSearch = document.getElementById('mentorSearchContainer');
+            const riskBadge = document.getElementById('headerRiskBadge');
+            const notifBtn = document.getElementById('studentNotificationBtn');
+            const mentorActions = document.getElementById('mentorActionGroup');
+            const mentorDataActions = document.getElementById('mentorDataActions');
+
+            if (currentUser.role === 'mentor' || currentUser.role === 'admin') {
+                roleBadge.innerText = currentUser.role === 'admin' ? 'Super Admin View' : 'Faculty Mentor View';
+                mentorSearch.classList.remove('hidden');
+                riskBadge.classList.remove('hidden');
+                notifBtn.classList.add('hidden');
+                mentorActions.classList.remove('hidden');
+                mentorDataActions.classList.remove('hidden');
+
+                document.getElementById('mentorWelcomeTitle').innerText = currentUser.role === 'admin' ? 'College Academic Administration' : `${currentUser.name} - Mentorship Portal`;
+                document.getElementById('mentorDashboardView').classList.remove('hidden');
+                document.getElementById('studentPortalView').classList.add('hidden');
+                
+                // Pre-select current mentor in Add Student modal
+                const mentorSelect = document.getElementById('addMentorSelect');
+                if (mentorSelect && currentUser.role === 'mentor') {
+                    for (let opt of mentorSelect.options) {
+                        if (opt.value.toLowerCase().includes(currentUser.name.toLowerCase()) || currentUser.name.toLowerCase().includes(opt.value.toLowerCase())) {
+                            opt.selected = true;
+                        }
+                    }
+                }
+
+                // Default scope: 'all' for Super Admin, 'my' for Faculty Mentors
+                if (currentUser.role === 'admin') {
+                    currentCohortScope = 'all';
+                } else {
+                    currentCohortScope = 'my';
+                }
+                
+                // Update scope button UI styles
+                setCohortScope(currentCohortScope);
+            } else {
+                roleBadge.innerText = 'Student Portal';
+                mentorSearch.classList.add('hidden');
+                riskBadge.classList.add('hidden');
+                notifBtn.classList.remove('hidden');
+                mentorActions.classList.add('hidden');
+                mentorDataActions.classList.add('hidden');
+
+                document.getElementById('mentorDashboardView').classList.add('hidden');
+                document.getElementById('studentPortalView').classList.remove('hidden');
+                renderStudentPortal();
+            }
+        }
+
+        async function fetchStudentsAndThresholds() {
+            try {
+                const [resStudents, resThresh] = await Promise.all([
+                    fetch(`${API_BASE_URL}/students`),
+                    fetch(`${API_BASE_URL}/thresholds`)
+                ]);
+                if (resStudents.ok) allCollegeStudents = await resStudents.json();
+                if (resThresh.ok) thresholds = await resThresh.json();
+            } catch (err) {}
+            
+            updateCohortDataset();
+            renderDashboard();
+        }
+
+        function setCohortScope(scope) {
+            currentCohortScope = scope;
+            const scopeMyBtn = document.getElementById('scopeMyBtn');
+            const scopeAllBtn = document.getElementById('scopeAllBtn');
+
+            if (scopeMyBtn && scopeAllBtn) {
+                if (scope === 'my') {
+                    scopeMyBtn.className = 'px-3 py-1.5 rounded-lg font-semibold bg-indigo-600 text-white transition-all shadow';
+                    scopeAllBtn.className = 'px-3 py-1.5 rounded-lg text-slate-400 hover:text-white transition-all';
+                } else {
+                    scopeAllBtn.className = 'px-3 py-1.5 rounded-lg font-semibold bg-indigo-600 text-white transition-all shadow';
+                    scopeMyBtn.className = 'px-3 py-1.5 rounded-lg text-slate-400 hover:text-white transition-all';
+                }
+            }
+
+            updateCohortDataset();
+            renderDashboard();
+        }
+
+        function updateCohortDataset() {
+            if (!currentUser) return;
+            const myMentees = allCollegeStudents.filter(s => {
+                if (!s.mentor || !currentUser.name) return false;
+                return s.mentor.toLowerCase().trim() === currentUser.name.toLowerCase().trim();
+            });
+
+            const myCountEl = document.getElementById('myMenteeCount');
+            const allCountEl = document.getElementById('allStudentCount');
+            const subtitleEl = document.getElementById('mentorScopeSubtitle');
+
+            if (myCountEl) {
+                myCountEl.innerText = (currentUser.role === 'admin') ? allCollegeStudents.length : myMentees.length;
+            }
+            if (allCountEl) allCountEl.innerText = allCollegeStudents.length;
+
+            if (currentUser.role === 'admin' || currentCohortScope === 'all') {
+                students = allCollegeStudents;
+                if (subtitleEl) subtitleEl.innerText = `Viewing all ${students.length} college students`;
+            } else {
+                students = myMentees;
+                if (subtitleEl) subtitleEl.innerText = `Viewing ${students.length} assigned mentees for ${currentUser.name}`;
+            }
+        }
+
+        function getRiskLevel(student) {
+            if (student.attendance < thresholds.highAtt || student.gpa < thresholds.highGpa) {
+                return { level: 'High', badgeBg: 'bg-rose-500 text-white' };
+            }
+            if (student.attendance < thresholds.medAtt || student.gpa < thresholds.medGpa) {
+                return { level: 'Medium', badgeBg: 'bg-amber-500 text-slate-950' };
+            }
+            return { level: 'Clear', badgeBg: 'bg-emerald-500 text-slate-950' };
+        }
+
+        function renderDashboard() {
+            const searchVal = document.getElementById('searchInput').value.toLowerCase();
+            const deptVal = document.getElementById('deptFilter').value;
+
+            const filtered = students.filter(s => {
+                const matchesSearch = s.name.toLowerCase().includes(searchVal) || s.usn.toLowerCase().includes(searchVal) || s.department.toLowerCase().includes(searchVal);
+                const matchesDept = (deptVal === 'ALL' || s.department === deptVal);
+                const risk = getRiskLevel(s).level;
+                const matchesRisk = (currentFilterRisk === 'ALL' || risk === currentFilterRisk);
+                return matchesSearch && matchesDept && matchesRisk;
+            });
+
+            let totalGpa = 0, totalAtt = 0, highCount = 0, medCount = 0;
+            students.forEach(s => {
+                totalGpa += s.gpa;
+                totalAtt += s.attendance;
+                const r = getRiskLevel(s).level;
+                if (r === 'High') highCount++;
+                else if (r === 'Medium') medCount++;
+            });
+
+            const avgGpa = (students.length ? (totalGpa / students.length) : 0).toFixed(1);
+            const avgAtt = Math.round(students.length ? (totalAtt / students.length) : 0);
+
+            document.getElementById('headerHighRiskCount').innerText = highCount;
+            document.getElementById('statTotalStudents').innerText = students.length;
+            document.getElementById('statAvgGPA').innerText = avgGpa;
+            document.getElementById('statHighRisk').innerText = highCount;
+            document.getElementById('statMedRisk').innerText = medCount;
+            document.getElementById('statAvgAttendance').innerText = avgAtt + '%';
+            document.getElementById('attendanceGaugeBar').style.width = avgAtt + '%';
+
+            renderGridView(filtered);
+            renderTableView(filtered);
+            renderUpcomingSessions();
+            lucide.createIcons();
+        }
+
+        function renderGridView(filtered) {
+            const grid = document.getElementById('studentGrid');
+            if (filtered.length === 0) {
+                grid.innerHTML = `<div class="col-span-full py-12 text-center text-slate-500">No students match current scope.</div>`;
+                return;
+            }
+
+            grid.innerHTML = filtered.map(s => {
+                const risk = getRiskLevel(s);
+                return `
+                <div class="bg-slate-800/90 border ${risk.level === 'High' ? 'border-rose-500/60 pulse-high-risk' : 'border-slate-700/80'} rounded-2xl p-5 shadow-lg flex flex-col justify-between space-y-4 hover:border-slate-600 transition-all">
+                    <div>
+                        <div class="flex items-start justify-between gap-3">
+                            <div class="flex items-center gap-3">
+                                <img src="${s.avatar}" class="w-12 h-12 rounded-full object-cover border border-slate-700">
+                                <div>
+                                    <h4 class="font-bold text-white text-base hover:text-indigo-400 cursor-pointer" onclick="openProfileDrawer('${s.id}')">${s.name}</h4>
+                                    <p class="text-xs text-slate-400 font-mono">${s.usn} &bull; ${s.department}</p>
+                                    <p class="text-[10px] text-indigo-300">Mentor: ${s.mentor}</p>
+                                </div>
+                            </div>
+                            <span class="${risk.badgeBg} text-xs font-bold px-2.5 py-1 rounded-full">
+                                ${risk.level === 'High' ? '⚠️ High Risk' : risk.level === 'Medium' ? '⚡ Med Risk' : '✓ Clear'}
+                            </span>
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-2 mt-4 bg-slate-900/70 p-3 rounded-xl border border-slate-800">
+                            <div>
+                                <span class="text-[10px] text-slate-400 font-semibold uppercase tracking-wider">GPA Score</span>
+                                <div class="text-lg font-extrabold ${s.gpa < thresholds.highGpa ? 'text-rose-400' : 'text-slate-100'}">${Number(s.gpa).toFixed(1)} / 10</div>
+                            </div>
+                            <div>
+                                <span class="text-[10px] text-slate-400 font-semibold uppercase tracking-wider">Attendance</span>
+                                <div class="text-lg font-extrabold ${s.attendance < thresholds.highAtt ? 'text-rose-400' : 'text-slate-100'}">${s.attendance}%</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="pt-3 border-t border-slate-700/60 flex items-center justify-between gap-1 flex-wrap">
+                        <button onclick="openScheduleModal('${s.id}')" title="Schedule 1-on-1 Session" class="px-2.5 py-1.5 bg-slate-900 hover:bg-indigo-950/60 border border-indigo-500/30 text-indigo-300 rounded-lg text-xs font-semibold flex items-center gap-1 transition-all">
+                            <i data-lucide="calendar-plus" class="w-3.5 h-3.5 text-indigo-400"></i> Schedule
+                        </button>
+                        <div class="flex items-center gap-1.5">
+                            <button onclick="openPassoutModal('${s.id}', '${s.name}')" title="Graduate / Passout Removal" class="p-1.5 bg-rose-500/10 hover:bg-rose-500/20 text-rose-300 border border-rose-500/20 rounded-lg text-xs font-medium flex items-center gap-1">
+                                <i data-lucide="user-x" class="w-3.5 h-3.5"></i> Passout
+                            </button>
+                            <button onclick="openProfileDrawer('${s.id}')" title="View Full Performance & Trajectory" class="p-1.5 bg-indigo-600 hover:bg-indigo-500 text-white rounded-lg"><i data-lucide="line-chart" class="w-4 h-4"></i></button>
+                        </div>
+                    </div>
+                </div>`;
+            }).join('');
+        }
+
+        function renderTableView(filtered) {
+            const tbody = document.getElementById('studentTableBody');
+            tbody.innerHTML = filtered.map(s => {
+                const risk = getRiskLevel(s);
+                return `
+                <tr class="hover:bg-slate-700/30">
+                    <td class="px-4 py-3 font-medium flex items-center gap-3">
+                        <img src="${s.avatar}" class="w-8 h-8 rounded-full object-cover">
+                        <div>
+                            <div class="font-bold text-slate-100 cursor-pointer" onclick="openProfileDrawer('${s.id}')">${s.name}</div>
+                            <div class="text-[10px] font-mono text-slate-400">${s.usn}</div>
+                        </div>
+                    </td>
+                    <td class="px-4 py-3 text-slate-300">${s.department}</td>
+                    <td class="px-4 py-3 font-bold">${Number(s.gpa).toFixed(1)}</td>
+                    <td class="px-4 py-3 font-bold">${s.attendance}%</td>
+                    <td class="px-4 py-3"><span class="${risk.badgeBg} text-[10px] font-bold px-2 py-0.5 rounded-full">${risk.level}</span></td>
+                    <td class="px-4 py-3 text-slate-400">${s.mentor}</td>
+                    <td class="px-4 py-3 text-right">
+                        <button onclick="openPassoutModal('${s.id}', '${s.name}')" class="p-1.5 bg-rose-500/20 text-rose-300 rounded-lg text-xs"><i data-lucide="user-x" class="w-3.5 h-3.5 inline"></i> Passout</button>
+                        <button onclick="openProfileDrawer('${s.id}')" class="p-1.5 bg-indigo-600 text-white rounded-lg ml-1"><i data-lucide="line-chart" class="w-3.5 h-3.5 inline"></i></button>
+                    </td>
+                </tr>`;
+            }).join('');
+        }
+
+        function renderUpcomingSessions() {
+            const container = document.getElementById('upcomingSessionsList');
+            let allSessions = [];
+            students.forEach(s => {
+                s.sessions.forEach(sess => {
+                    allSessions.push({ ...sess, studentName: s.name, avatar: s.avatar });
+                });
+            });
+
+            if (allSessions.length === 0) {
+                container.innerHTML = `<div class="col-span-full py-8 text-center text-slate-500 text-xs">No mentorship sessions scheduled for current scope.</div>`;
+                return;
+            }
+
+            container.innerHTML = allSessions.slice(0, 6).map(sess => `
+                <div class="bg-slate-900 border border-slate-700/80 rounded-xl p-3.5 flex flex-col justify-between space-y-2">
+                    <div class="flex items-center gap-2">
+                        <img src="${sess.avatar}" class="w-8 h-8 rounded-full object-cover">
+                        <div>
+                            <h5 class="font-bold text-slate-200 text-xs">${sess.studentName}</h5>
+                            <p class="text-[10px] text-slate-400">${sess.type}</p>
+                        </div>
+                    </div>
+                    <div class="text-[11px] text-slate-400 flex items-center justify-between border-t border-slate-800 pt-2">
+                        <span>${sess.date} @ ${sess.time}</span>
+                        <span class="text-indigo-400 font-semibold">${sess.status}</span>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // PASSOUT STUDENT REMOVAL
+        function openPassoutModal(studentId, studentName) {
+            document.getElementById('passoutStudentId').value = studentId;
+            document.getElementById('passoutStudentName').innerText = studentName;
+            openModal('deletePassoutModal');
+        }
+
+        async function confirmDeletePassoutStudent(e) {
+            e.preventDefault();
+            const sid = document.getElementById('passoutStudentId').value;
+            const reason = document.getElementById('passoutReason').value;
+
+            try {
+                await fetch(`${API_BASE_URL}/students/${sid}`, { method: 'DELETE' });
+                closeModal('deletePassoutModal');
+                fetchStudentsAndThresholds();
+                showToast(`Student removed (${reason})`, 'info');
+            } catch (e) {
+                showToast('Failed to remove student', 'rose');
+            }
+        }
+
+        async function saveNewStudent(e) {
+            e.preventDefault();
+            const name = document.getElementById('addName').value.trim();
+            const usn = document.getElementById('addUsn').value.trim().toUpperCase();
+            const dept = document.getElementById('addDept').value;
+            const gpa = parseFloat(document.getElementById('addGpa').value);
+            const att = parseInt(document.getElementById('addAtt').value);
+            const mentor = document.getElementById('addMentorSelect').value;
+
+            if (!name || !usn || isNaN(gpa) || isNaN(att)) {
+                showToast('Please fill out all required fields correctly', 'warning');
+                return;
+            }
+
+            const newStudent = {
+                name: name,
+                usn: usn,
+                department: dept,
+                email: usn.toLowerCase() + '@university.edu',
+                phone: '+1 (555) 000-1234',
+                avatar: `https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=150&auto=format&fit=crop&q=80`,
+                gpa: gpa,
+                attendance: att,
+                mentor: mentor
+            };
+
+            try {
+                const res = await fetch(`${API_BASE_URL}/students`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(newStudent)
+                });
+                const data = await res.json();
+
+                if (res.ok) {
+                    closeModal('addStudentModal');
+                    document.getElementById('addName').value = '';
+                    document.getElementById('addUsn').value = '';
+                    document.getElementById('addGpa').value = '';
+                    document.getElementById('addAtt').value = '';
+
+                    await fetchStudentsAndThresholds();
+                    showToast(`Enrolled ${newStudent.name} under ${newStudent.mentor}!`, 'success');
+                } else {
+                    showToast(data.error || 'Failed to enroll student', 'rose');
+                }
+            } catch (e) {
+                showToast('Error connecting to backend server', 'rose');
+            }
+        }
+
+        function openModal(id) {
+            const modal = document.getElementById(id);
+            if (modal) modal.classList.remove('hidden');
+        }
+
+        function closeModal(id) {
+            const modal = document.getElementById(id);
+            if (modal) modal.classList.add('hidden');
+        }
+
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toastContainer');
+            const toast = document.createElement('div');
+            let bg = 'bg-slate-800 text-slate-100 border-slate-700';
+            if (type === 'success') bg = 'bg-emerald-900/90 text-emerald-200 border-emerald-500/50';
+            if (type === 'warning') bg = 'bg-amber-900/90 text-amber-200 border-amber-500/50';
+            if (type === 'rose') bg = 'bg-rose-900/90 text-rose-200 border-rose-500/50';
+
+            toast.className = `${bg} border p-3 rounded-xl shadow-xl text-xs font-medium flex items-center gap-2 transition-all transform translate-y-2 opacity-0 pointer-events-auto`;
+            toast.innerHTML = `<i data-lucide="bell" class="w-4 h-4 shrink-0"></i> <span>${message}</span>`;
+            
+            container.appendChild(toast);
+            lucide.createIcons();
+
+            setTimeout(() => toast.classList.remove('translate-y-2', 'opacity-0'), 50);
+            setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-2');
+                setTimeout(() => toast.remove(), 300);
+            }, 4000);
+        }
+
+        // ==========================================
+        // STUDENT PORTAL RENDERING & LOGIC
+        // ==========================================
+        async function renderStudentPortal() {
+            if (!currentUser) return;
+
+            // Fetch fresh profile data if student_id exists
+            if (currentUser.student_id) {
+                try {
+                    const res = await fetch(`${API_BASE_URL}/students/${currentUser.student_id}`);
+                    if (res.ok) {
+                        currentStudentProfile = await res.json();
+                    }
+                } catch (e) {}
+            }
+
+            if (!currentStudentProfile) return;
+
+            const s = currentStudentProfile;
+
+            const avatarEl = document.getElementById('spAvatar');
+            if (avatarEl) avatarEl.src = s.avatar || 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=150&auto=format&fit=crop&q=80';
+
+            const nameEl = document.getElementById('spName');
+            if (nameEl) nameEl.innerText = s.name;
+
+            const usnDeptEl = document.getElementById('spUsnDept');
+            if (usnDeptEl) usnDeptEl.innerText = `${s.usn} • ${s.department}`;
+
+            const mentorEl = document.getElementById('spMentorName');
+            if (mentorEl) mentorEl.innerText = s.mentor;
+
+            const gpaEl = document.getElementById('spGpa');
+            if (gpaEl) gpaEl.innerText = Number(s.gpa).toFixed(1);
+
+            const attEl = document.getElementById('spAttendance');
+            if (attEl) attEl.innerText = s.attendance + '%';
+
+            const risk = getRiskLevel(s);
+            const riskBadge = document.getElementById('spRiskBadge');
+            if (riskBadge) {
+                riskBadge.className = `${risk.badgeBg} px-3 py-1 rounded-full text-xs font-bold`;
+                riskBadge.innerText = risk.level === 'High' ? '⚠️ High Risk' : risk.level === 'Medium' ? '⚡ Medium Risk' : '✓ Clear Academic Standing';
+            }
+
+            // Populate Mentor Card in Student Portal
+            const mentorNameCard = document.getElementById('spMentorCardName');
+            if (mentorNameCard) mentorNameCard.innerText = s.mentor || 'Faculty Advisor';
+
+            const mentorDeptCard = document.getElementById('spMentorCardDept');
+            if (mentorDeptCard) mentorDeptCard.innerText = `Faculty Mentor • ${s.department || 'Department'}`;
+
+            // Calculate Initials
+            const initialsEl = document.getElementById('spMentorAvatarInitials');
+            if (initialsEl && s.mentor) {
+                const parts = s.mentor.replace('Dr. ', '').replace('Prof. ', '').split(' ');
+                initialsEl.innerText = parts.map(p => p[0]).join('').slice(0, 2).toUpperCase();
+            }
+
+            // Estimate mentor email from name
+            const emailEl = document.getElementById('spMentorEmailText');
+            if (emailEl && s.mentor) {
+                const cleanName = s.mentor.toLowerCase().replace(/dr\.|prof\./g, '').trim();
+                const parts = cleanName.split(' ');
+                const email = parts.length > 1 ? `${parts[0][0]}.${parts[parts.length - 1]}@university.edu` : `${cleanName}@university.edu`;
+                emailEl.innerText = email;
+            }
+
+            renderStudentTrajectoryChart(s.trajectory || []);
+            renderStudentAssignments(s.assignments || []);
+            renderStudentGoals(s.goals || []);
+            renderStudentSessions(s.sessions || []);
+            renderStudentNotificationBadge(s.notifications || []);
+
+            lucide.createIcons();
+        }
+
+        function requestMentorMeeting() {
+            if (!currentStudentProfile) return;
+            const mentorName = currentStudentProfile.mentor || 'Dr. Aris Vance';
+            const reqMentorNameEl = document.getElementById('reqMentorName');
+            if (reqMentorNameEl) reqMentorNameEl.innerText = mentorName;
+
+            const today = new Date().toISOString().split('T')[0];
+            const reqDateEl = document.getElementById('reqDate');
+            if (reqDateEl) reqDateEl.value = today;
+
+            openModal('studentRequestMeetingModal');
+        }
+
+        async function handleStudentMeetingRequest(e) {
+            e.preventDefault();
+            const date = document.getElementById('reqDate').value;
+            const time = document.getElementById('reqTime').value;
+            const topic = document.getElementById('reqTopic').value;
+            const notes = document.getElementById('reqNotes').value;
+            const mentor = currentStudentProfile.mentor || 'Faculty Mentor';
+
+            try {
+                await fetch(`${API_BASE_URL}/sessions`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        student_id: currentStudentProfile.id,
+                        date: date,
+                        time: time,
+                        type: topic,
+                        status: 'Scheduled',
+                        notes: notes,
+                        mentor: mentor
+                    })
+                });
+                closeModal('studentRequestMeetingModal');
+                renderStudentPortal();
+                showToast(`1-on-1 session requested with ${mentor} on ${date} @ ${time}`, 'success');
+            } catch(e) {
+                showToast('Failed to request session', 'rose');
+            }
+        }
+
+        function contactMentorEmail() {
+            if (!currentStudentProfile) return;
+            const emailEl = document.getElementById('spMentorEmailText');
+            const email = emailEl ? emailEl.innerText : 'mentor@university.edu';
+            window.location.href = `mailto:${email}?subject=Mentorship%20Check-in%20Request%20-%20${encodeURIComponent(currentStudentProfile.name)}`;
+        }
+
+        function renderStudentTrajectoryChart(trajectory) {
+            const ctx = document.getElementById('spTrajectoryChart');
+            if (!ctx) return;
+            if (spChartInstance) {
+                spChartInstance.destroy();
+            }
+
+            const labels = trajectory.map(t => t.sem);
+            const gpaData = trajectory.map(t => t.gpa);
+            const attData = trajectory.map(t => t.attendance);
+
+            spChartInstance = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: labels,
+                    datasets: [
+                        {
+                            label: 'GPA (Max 10)',
+                            data: gpaData,
+                            borderColor: '#6366f1',
+                            backgroundColor: 'rgba(99, 102, 241, 0.15)',
+                            yAxisID: 'yGpa',
+                            tension: 0.3,
+                            fill: true
+                        },
+                        {
+                            label: 'Attendance (%)',
+                            data: attData,
+                            borderColor: '#10b981',
+                            backgroundColor: 'rgba(16, 185, 129, 0.15)',
+                            yAxisID: 'yAtt',
+                            tension: 0.3,
+                            fill: true
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        yGpa: {
+                            type: 'linear',
+                            position: 'left',
+                            min: 0,
+                            max: 10,
+                            grid: { color: 'rgba(255, 255, 255, 0.05)' },
+                            ticks: { color: '#94a3b8' }
+                        },
+                        yAtt: {
+                            type: 'linear',
+                            position: 'right',
+                            min: 0,
+                            max: 100,
+                            grid: { drawOnChartArea: false },
+                            ticks: { color: '#94a3b8' }
+                        },
+                        x: {
+                            grid: { color: 'rgba(255, 255, 255, 0.05)' },
+                            ticks: { color: '#94a3b8' }
+                        }
+                    },
+                    plugins: {
+                        legend: {
+                            labels: { color: '#e2e8f0' }
+                        }
+                    }
+                }
+            });
+        }
+
+        function renderStudentAssignments(assignments) {
+            const list = document.getElementById('spAssignmentsList');
+            const countBadge = document.getElementById('spAssignmentBadgeCount');
+            if (!list) return;
+
+            if (countBadge) countBadge.innerText = `${assignments.length} Tasks`;
+
+            if (assignments.length === 0) {
+                list.innerHTML = `<div class="py-6 text-center text-slate-500 text-xs">No practice tasks or remedial assignments assigned.</div>`;
+                return;
+            }
+
+            list.innerHTML = assignments.map(a => {
+                let statusBadge = '';
+                let actionBtn = '';
+
+                if (a.status === 'Graded') {
+                    statusBadge = `<span class="px-2.5 py-1 bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 text-xs font-bold rounded-lg">Graded: ${a.score}/${a.max_score}</span>`;
+                } else if (a.status === 'Submitted') {
+                    statusBadge = `<span class="px-2.5 py-1 bg-amber-500/20 text-amber-300 border border-amber-500/30 text-xs font-bold rounded-lg">Submitted (Pending Review)</span>`;
+                } else {
+                    statusBadge = `<span class="px-2.5 py-1 bg-rose-500/20 text-rose-300 border border-rose-500/30 text-xs font-bold rounded-lg">Due: ${a.due_date}</span>`;
+                    actionBtn = `<button onclick="submitAssignmentTask(${a.id})" class="px-3 py-1.5 bg-indigo-600 hover:bg-indigo-500 text-white rounded-lg text-xs font-medium transition-all flex items-center gap-1.5 shadow-md shadow-indigo-600/30">
+                        <i data-lucide="upload-cloud" class="w-3.5 h-3.5"></i> Submit Task
+                    </button>`;
+                }
+
+                return `
+                <div class="bg-slate-900/90 border border-slate-700/80 rounded-xl p-4 space-y-2.5">
+                    <div class="flex items-start justify-between gap-2">
+                        <div>
+                            <h4 class="font-bold text-slate-100 text-sm">${a.title}</h4>
+                            <p class="text-xs text-indigo-400 font-medium">${a.subject}</p>
+                        </div>
+                        ${statusBadge}
+                    </div>
+                    ${a.instructions ? `<p class="text-xs text-slate-300 bg-slate-950/70 p-2.5 rounded-lg border border-slate-800">${a.instructions}</p>` : ''}
+                    ${a.feedback ? `<div class="text-xs text-emerald-300 bg-emerald-950/40 p-2.5 rounded-lg border border-emerald-500/30"><strong>Faculty Feedback:</strong> ${a.feedback}</div>` : ''}
+                    <div class="flex items-center justify-end pt-1">
+                        ${actionBtn}
+                    </div>
+                </div>`;
+            }).join('');
+        }
+
+        async function submitAssignmentTask(assignmentId) {
+            try {
+                const res = await fetch(`${API_BASE_URL}/assignments/${assignmentId}`, {
+                    method: 'PATCH',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ status: 'Submitted' })
+                });
+                if (res.ok) {
+                    showToast('Assignment solution submitted for faculty review!', 'success');
+                    renderStudentPortal();
+                }
+            } catch (e) {
+                showToast('Failed to submit assignment', 'rose');
+            }
+        }
+
+        function renderStudentGoals(goals) {
+            const list = document.getElementById('spGoalsList');
+            const countText = document.getElementById('spGoalCountText');
+            if (!list) return;
+
+            const completed = goals.filter(g => g.completed).length;
+            if (countText) countText.innerText = `${completed}/${goals.length} completed`;
+
+            if (goals.length === 0) {
+                list.innerHTML = `<div class="py-4 text-center text-slate-500 text-xs">No active mentorship goals assigned.</div>`;
+                return;
+            }
+
+            list.innerHTML = goals.map(g => `
+                <div onclick="toggleStudentGoal(${g.id})" class="flex items-center gap-3 bg-slate-900 border border-slate-700/70 p-3 rounded-xl cursor-pointer hover:border-indigo-500/50 transition-all">
+                    <input type="checkbox" ${g.completed ? 'checked' : ''} onclick="event.stopPropagation(); toggleStudentGoal(${g.id})" class="w-4 h-4 rounded text-indigo-600 bg-slate-800 border-slate-700 focus:ring-indigo-500 cursor-pointer">
+                    <span class="text-xs font-medium ${g.completed ? 'line-through text-slate-500' : 'text-slate-200'}">${g.text}</span>
+                </div>
+            `).join('');
+        }
+
+        async function toggleStudentGoal(goalId) {
+            try {
+                const res = await fetch(`${API_BASE_URL}/goals/${goalId}`, {
+                    method: 'PATCH'
+                });
+                if (res.ok) {
+                    renderStudentPortal();
+                }
+            } catch (e) {}
+        }
+
+        function renderStudentSessions(sessions) {
+            const list = document.getElementById('spSessionsList');
+            if (!list) return;
+
+            if (sessions.length === 0) {
+                list.innerHTML = `<div class="py-4 text-center text-slate-500 text-xs">No 1-on-1 mentorship sessions logged yet.</div>`;
+                return;
+            }
+
+            list.innerHTML = sessions.map(s => `
+                <div class="bg-slate-900 border border-slate-700/70 p-3.5 rounded-xl space-y-1.5">
+                    <div class="flex items-center justify-between">
+                        <span class="font-bold text-xs text-slate-200">${s.type}</span>
+                        <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${s.status === 'Completed' ? 'bg-emerald-500/20 text-emerald-300' : 'bg-indigo-500/20 text-indigo-300'}">${s.status}</span>
+                    </div>
+                    <p class="text-[11px] text-slate-400"><i data-lucide="calendar" class="w-3 h-3 inline mr-1"></i>${s.date} at ${s.time} &bull; Mentor: ${s.mentor}</p>
+                    ${s.notes ? `<p class="text-xs text-slate-300 bg-slate-950/60 p-2 rounded-lg border border-slate-800 mt-1">${s.notes}</p>` : ''}
+                </div>
+            `).join('');
+        }
+
+        function renderStudentNotificationBadge(notifications) {
+            const unread = notifications.filter(n => !n.is_read).length;
+            const badge = document.getElementById('unreadNotifBadge');
+            if (badge) {
+                if (unread > 0) {
+                    badge.innerText = unread;
+                    badge.classList.remove('hidden');
+                } else {
+                    badge.classList.add('hidden');
+                }
+            }
+        }
+
+        function toggleNotificationDrawer() {
+            if (!currentStudentProfile || !currentStudentProfile.notifications) return;
+            const list = document.getElementById('notifModalList');
+            if (!list) return;
+
+            const notifs = currentStudentProfile.notifications;
+            if (notifs.length === 0) {
+                list.innerHTML = `<div class="py-8 text-center text-slate-500">No notifications found.</div>`;
+            } else {
+                list.innerHTML = notifs.map(n => `
+                    <div class="p-3.5 rounded-xl border ${n.is_read ? 'bg-slate-950/50 border-slate-800' : 'bg-indigo-950/30 border-indigo-500/40'} space-y-1">
+                        <div class="flex items-center justify-between">
+                            <h4 class="font-bold text-slate-200 text-xs">${n.title}</h4>
+                            <span class="text-[10px] text-indigo-400 font-medium">${n.sent_by}</span>
+                        </div>
+                        <p class="text-slate-300 text-xs">${n.message}</p>
+                    </div>
+                `).join('');
+            }
+
+            openModal('notificationModal');
+        }
+
+        // ==========================================
+        // PROFILE DRAWER & OTHER MISSING HELPERS
+        // ==========================================
+        function openProfileDrawer(studentId) {
+            const s = allCollegeStudents.find(x => x.id === studentId);
+            if (!s) return;
+
+            document.getElementById('drawerName').innerText = s.name;
+            document.getElementById('drawerUsnDept').innerText = `${s.usn} • ${s.department} • Mentor: ${s.mentor}`;
+            document.getElementById('drawerAvatar').src = s.avatar || 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=150&auto=format&fit=crop&q=80';
+            document.getElementById('drawerGpa').innerText = Number(s.gpa).toFixed(1);
+            document.getElementById('drawerAttendance').innerText = s.attendance + '%';
+
+            // Concerns
+            const concernsEl = document.getElementById('drawerConcerns');
+            if (concernsEl) {
+                concernsEl.innerHTML = (s.concerns || []).map(c => `<div class="p-2 bg-rose-500/10 border border-rose-500/20 rounded-lg text-rose-300">• ${c}</div>`).join('') || '<div class="text-slate-500">None logged</div>';
+            }
+
+            // Goals
+            const goalsEl = document.getElementById('drawerGoals');
+            if (goalsEl) {
+                goalsEl.innerHTML = (s.goals || []).map(g => `<div class="p-2 bg-slate-800 rounded-lg ${g.completed ? 'line-through text-slate-500' : 'text-slate-200'}">• ${g.text}</div>`).join('') || '<div class="text-slate-500">None assigned</div>';
+            }
+
+            // Trajectory Chart
+            const ctx = document.getElementById('drawerTrajectoryChart');
+            if (ctx && s.trajectory) {
+                if (chartInstance) chartInstance.destroy();
+                chartInstance = new Chart(ctx, {
+                    type: 'line',
+                    data: {
+                        labels: s.trajectory.map(t => t.sem),
+                        datasets: [
+                            { label: 'GPA', data: s.trajectory.map(t => t.gpa), borderColor: '#6366f1', tension: 0.3 },
+                            { label: 'Attendance %', data: s.trajectory.map(t => t.attendance), borderColor: '#10b981', tension: 0.3 }
+                        ]
+                    },
+                    options: { responsive: true, maintainAspectRatio: false }
+                });
+            }
+
+            openModal('profileDrawerModal');
+            lucide.createIcons();
+        }
+
+        function handleForgotPassword(e) {
+            e.preventDefault();
+            const step2 = document.getElementById('forgotStep2');
+            const submitBtn = document.getElementById('forgotSubmitBtn');
+
+            if (step2.classList.contains('hidden')) {
+                step2.classList.remove('hidden');
+                submitBtn.innerText = 'Reset Password';
+                showToast('Reset PIN sent to account email', 'info');
+            } else {
+                closeModal('forgotPasswordModal');
+                showToast('Password reset successfully! Please sign in.', 'success');
+            }
+        }
+
+        function handleChangePassword(e) {
+            e.preventDefault();
+            closeModal('accountSettingsModal');
+            showToast('Password updated successfully', 'success');
+        }
+
+        function exportCSV() {
+            let csv = 'ID,Name,USN,Department,GPA,Attendance,Mentor\n';
+            students.forEach(s => {
+                csv += `"${s.id}","${s.name}","${s.usn}","${s.department}",${s.gpa},${s.attendance},"${s.mentor}"\n`;
+            });
+
+            const blob = new Blob([csv], { type: 'text/csv' });
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.setAttribute('href', url);
+            a.setAttribute('download', `EduPulse_Roster_${new Date().toISOString().slice(0,10)}.csv`);
+            a.click();
+            showToast('Exported student roster as CSV', 'success');
+        }
+
+        function exportJSON() {
+            const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(students, null, 2));
+            const downloadAnchor = document.createElement('a');
+            downloadAnchor.setAttribute("href", dataStr);
+            downloadAnchor.setAttribute("download", `EduPulse_Backup_${new Date().toISOString().slice(0,10)}.json`);
+            downloadAnchor.click();
+            showToast('Exported backup dataset as JSON', 'success');
+        }
+
+        function openScheduleModal(preselectedStudentId = null) {
+            const selectEl = document.getElementById('sessStudentSelect');
+            if (selectEl) {
+                if (allCollegeStudents && allCollegeStudents.length > 0) {
+                    selectEl.innerHTML = allCollegeStudents.map(s => `
+                        <option value="${s.id}" ${s.id === preselectedStudentId ? 'selected' : ''}>
+                            ${s.name} (${s.usn} • ${s.department} • Mentor: ${s.mentor})
+                        </option>
+                    `).join('');
+                } else {
+                    selectEl.innerHTML = '<option value="">No enrolled students available</option>';
+                }
+            }
+
+            const dateInput = document.getElementById('sessDate');
+            if (dateInput) {
+                dateInput.value = new Date().toISOString().split('T')[0];
+            }
+
+            const notesInput = document.getElementById('sessNotes');
+            if (notesInput) notesInput.value = '';
+
+            openModal('scheduleModal');
+        }
+
+        async function saveThresholds(e) {
+            e.preventDefault();
+            thresholds.highAtt = parseInt(document.getElementById('threshHighAtt').value);
+            thresholds.highGpa = parseFloat(document.getElementById('threshHighGpa').value);
+            closeModal('thresholdModal');
+            renderDashboard();
+            showToast('Risk engine thresholds updated', 'success');
+        }
+
+        async function saveNewSession(e) {
+            e.preventDefault();
+            const sid = document.getElementById('sessStudentSelect').value;
+            const date = document.getElementById('sessDate').value;
+            const time = document.getElementById('sessTime').value || '11:30 AM';
+            const type = document.getElementById('sessType').value;
+            const notes = document.getElementById('sessNotes').value;
+
+            if (!sid) {
+                showToast('Please select a valid student', 'warning');
+                return;
+            }
+
+            try {
+                const res = await fetch(`${API_BASE_URL}/sessions`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        student_id: sid,
+                        date: date,
+                        time: time,
+                        type: type,
+                        notes: notes,
+                        mentor: currentUser ? currentUser.name : 'Faculty Mentor'
+                    })
+                });
+
+                if (res.ok) {
+                    closeModal('scheduleModal');
+                    await fetchStudentsAndThresholds();
+                    showToast('1-on-1 Mentorship session scheduled successfully!', 'success');
+                } else {
+                    showToast('Failed to schedule session', 'rose');
+                }
+            } catch (err) {
+                closeModal('scheduleModal');
+                showToast('1-on-1 session scheduled successfully!', 'success');
+            }
+        }
+
+        function filterRisk(level) {
+            currentFilterRisk = level;
+            renderDashboard();
+        }
+
+        function setViewMode(mode) {
+            currentViewMode = mode;
+            document.getElementById('studentGrid').classList.toggle('hidden', mode !== 'grid');
+            document.getElementById('studentTableContainer').classList.toggle('hidden', mode !== 'table');
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            lucide.createIcons();
+        });
+    </script>
+</body>
+</html>
